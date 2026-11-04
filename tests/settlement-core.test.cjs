@@ -87,3 +87,9 @@ test('Precisão em centavos em valores baixos', () => {
   assert.equal(r.honorariosTotais, 0.11);
   assert.equal(r.naConta, 0.70);
 });
+
+test('Cálculos não aceitam números fora da precisão segura em centavos', () => {
+  assert.throws(() => calcularAcordo({
+    ...exemplo, valorCorrigido: 1e14
+  }), RangeError);
+});

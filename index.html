@@ -70,6 +70,31 @@
           </div>
         </div>
 
+        <details class="reading-guide">
+          <summary>
+            <span><strong>Onde encontrar os cinco números?</strong><small>Abra o mapa dos quadros da página 1 do Blanco</small></span>
+            <span class="reading-guide__plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="reading-guide__body">
+            <p>Na metade superior da página 1, procure o quadro <strong>“Resumo do Cálculo”</strong>. Copie as quatro células indicadas:</p>
+            <div class="reading-guide__scroll">
+              <table class="guide-table">
+                <caption>Mapa ilustrativo de localização — sem valores pessoais</caption>
+                <thead>
+                  <tr><th scope="col">Descrição do bruto devido ao reclamante</th><th scope="col">Valor Corrigido</th><th scope="col">Juros</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">FGTS 8%</th><td><span class="guide-marker">3</span></td><td><span class="guide-marker">4</span></td></tr>
+                  <tr><th scope="row">Total</th><td><span class="guide-marker">1</span></td><td><span class="guide-marker">2</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Na parte inferior esquerda, no quadro <strong>“Descrição de Créditos e Descontos do Reclamante”</strong>, copie a última linha:</p>
+            <div class="reading-guide__last"><span class="guide-marker">5</span><strong>Líquido Devido ao Reclamante</strong><small>Não confundir com “Total Devido pelo Reclamado”.</small></div>
+            <p class="reading-guide__foot">Os números 1 a 5 correspondem à ordem dos campos abaixo. As colunas “Total” de outras linhas não precisam ser preenchidas.</p>
+          </div>
+        </details>
+
         <section class="sheet-section" aria-labelledby="resumo-title">
           <div class="sheet-section__heading">
             <span class="step-index" aria-hidden="true">01</span>
@@ -144,7 +169,11 @@
           </div>
         </section>
         <div id="validation" class="validation validation--neutral" role="status" aria-live="polite">Preencha os cinco campos indicados para calcular.</div>
-        <button id="clearBtn" class="clear-button" type="button">Limpar campos</button>
+        <div class="worksheet__actions">
+          <button id="exampleBtn" class="example-button" type="button">Testar com exemplo fictício</button>
+          <button id="clearBtn" class="clear-button" type="button">Limpar campos</button>
+        </div>
+        <p class="worksheet__privacy">O exemplo utiliza números inventados, nunca dados de engenheiros.</p>
       </section>
 
       <aside class="result-panel" aria-labelledby="result-title">

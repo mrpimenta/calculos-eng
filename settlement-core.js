@@ -12,7 +12,11 @@
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
       throw new RangeError('Todos os valores devem ser números não negativos.');
     }
-    return Math.round(value * 100 + Number.EPSILON);
+    const centavos = Math.round(value * 100 + Number.EPSILON);
+    if (!Number.isSafeInteger(centavos)) {
+      throw new RangeError('Valor monetário fora do limite de precisão.');
+    }
+    return centavos;
   };
   const toReais = (centavos) => centavos / 100;
   const roundPart = (centavos, rate) => Math.round(centavos * rate);
@@ -29,6 +33,9 @@
     const liquidoOriginal = toCents(base.liquidoOriginal);
     const brutoOriginal = corrigido + juros;
     const fgtsOriginal = fgtsCorrigido + fgtsJuros;
+    if (!Number.isSafeInteger(brutoOriginal) || !Number.isSafeInteger(fgtsOriginal)) {
+      throw new RangeError('Soma fora do limite de precisão monetária.');
+    }
 
     if (brutoOriginal === 0) {
       throw new RangeError('O total original precisa ser maior que zero.');

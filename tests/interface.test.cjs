@@ -52,6 +52,10 @@ test('Tela apresenta exclusivamente as condições fechadas e campos do Blanco',
   assert.doesNotMatch(html, /id="advogadoPct"|id="globalBaseDiscountRate"|data-global-rate/);
   assert.doesNotMatch(html, /id="parcelas"|id="scenarioQuick"|id="compareBody"/);
   assert.doesNotMatch(html, /investment|legacy-results|deságio somente sobre juros|comparação de cenários/i);
+  assert.match(html, /Onde encontrar os cinco números/);
+  assert.match(html, /Mapa ilustrativo de localização/);
+  assert.match(html, /Líquido Devido ao Reclamante/);
+  assert.ok(htmlIds.has('exampleBtn'));
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(scripts, ['settlement-core.js', 'app.js']);
 });
@@ -107,4 +111,26 @@ test('Formatação brasileira é aplicada após sair de um campo válido', () =>
   elements.juros.value = '20000';
   elements.juros.emit('blur');
   assert.equal(elements.juros.value, '20.000,00');
+});
+
+test('Exemplo fictício pode ser preenchido com um clique, sem expor cálculo individual', () => {
+  const { elements } = startApp();
+  elements.clearBtn.emit('click');
+  elements.exampleBtn.emit('click');
+  assert.equal(elements.requiredProgress.textContent, '5/5');
+  assert.equal(elements.valorCorrigido.value, '100.000,00');
+  assert.equal(elements.resultBank.textContent, 'R$\u00a070.560,00');
+  assert.match(elements.validation.textContent, /Exemplo fictício/);
+  elements.valorCorrigido.value = '110.000,00';
+  elements.liquidoOriginal.value = '115.000,00';
+  elements.valorCorrigido.emit('input');
+  assert.doesNotMatch(elements.validation.textContent, /Exemplo fictício/);
+});
+
+test('Entrada monetária com agrupamento incorreto não é aceita', () => {
+  const { elements } = startApp();
+  elements.juros.value = '12.34.56';
+  elements.juros.emit('input');
+  assert.match(elements.validation.className, /warning/);
+  assert.equal(elements.resultBank.textContent, '—');
 });

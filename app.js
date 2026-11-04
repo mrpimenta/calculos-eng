@@ -2,6 +2,13 @@
 
 (() => {
   const ids = ['valorCorrigido', 'juros', 'fgtsCorrigido', 'fgtsJuros', 'liquidoOriginal'];
+  // Valores inventados: nunca incorporar dados de cálculos individuais ao repositório público.
+  const EXEMPLO_FICTICIO = Object.freeze({
+    valorCorrigido: 100000, juros: 20000,
+    fgtsCorrigido: 8000, fgtsJuros: 2000,
+    liquidoOriginal: 105000
+  });
+  let usandoExemplo = false;
   const $ = (id) => document.getElementById(id);
   const money = (value) => new Intl.NumberFormat('pt-BR', {
     style: 'currency', currency: 'BRL'
@@ -22,20 +29,18 @@
 
   function parseBR(value) {
     const s = String(value).trim().replace(/^R\$\s*/, '').replace(/\s/g, '');
-    if (!s || !/^\d[\d.,]*$/.test(s)) {
-      throw new RangeError('Use números positivos em reais (por exemplo: 1.234,56).');
+    if (!s) {
+      throw new RangeError('Informe um valor em reais (por exemplo: 1.234,56).');
     }
-
     let n;
-    if (s.includes(',')) {
-      if (s.split(',').length !== 2 || !/,\d{1,2}$/.test(s)) {
-        throw new RangeError('Use no máximo duas casas decimais.');
-      }
+    if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(s)) {
       n = Number(s.replace(/\./g, '').replace(',', '.'));
-    } else if ((s.match(/\./g) || []).length === 1 && /\.\d{1,2}$/.test(s)) {
-      n = Number(s); // Também aceita 1234.56 sem separador de milhar.
+    } else if (/^\d+(?:,\d{1,2})?$/.test(s)) {
+      n = Number(s.replace(',', '.'));
+    } else if (/^\d+\.\d{1,2}$/.test(s)) {
+      n = Number(s); // Aceita 1234.56 digitado sem separador de milhar.
     } else {
-      n = Number(s.replace(/\./g, ''));
+      throw new RangeError('Formato inválido. Use 1234,56 ou 1.234,56.');
     }
 
     if (!Number.isFinite(n) || n < 0) {
@@ -122,7 +127,9 @@
         : '';
 
       validation.className = 'validation validation--success';
-      validation.textContent = 'Dados conciliados. Cálculo efetuado com 20% de deságio global, 14% de honorários sobre verbas e FGTS e pagamento à vista.';
+      validation.textContent = usandoExemplo
+        ? 'Exemplo fictício: substitua os cinco números pelos valores da sua planilha Blanco para estimar o recebimento.'
+        : 'Valores consistentes. Aplicados 20% de deságio global, 14% de honorários sobre verbas e FGTS e pagamento à vista.';
       renderMemory(r);
     } catch (error) {
       clearResults();
@@ -133,8 +140,8 @@
 
   ids.forEach((id) => {
     const input = $(id);
-    input.addEventListener('input', render);
-    input.addEventListener('change', render);
+    input.addEventListener('input', () => { usandoExemplo = false; render(); });
+    input.addEventListener('change', () => { usandoExemplo = false; render(); });
     input.addEventListener('blur', () => {
       if (!input.value.trim()) return;
       try {
@@ -146,7 +153,14 @@
     });
   });
 
+  $('exampleBtn').addEventListener('click', () => {
+    ids.forEach((id) => { $(id).value = formatInput(EXEMPLO_FICTICIO[id]); });
+    usandoExemplo = true;
+    render();
+  });
+
   $('clearBtn').addEventListener('click', () => {
+    usandoExemplo = false;
     ids.forEach((id) => { $(id).value = ''; });
     render();
     $('valorCorrigido').focus();

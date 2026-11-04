@@ -21,6 +21,12 @@ O FGTS é indicado separadamente como depósito na **conta vinculada**, sem pres
 
 **Não** usar o "Total Devido pelo Reclamado", que inclui também rubricas de outros credores/encargos patronais, nem incorporar honorários de sucumbência à base contratual.
 
+## Como identificar os cinco campos
+
+A página principal inclui um **mapa visual ilustrativo** com os títulos dos quadros do Blanco e os marcadores 1–5. Os quatro primeiros são as interseções de **FGTS 8%** e **Total** com as colunas **Valor Corrigido** e **Juros**; o quinto é a linha **Líquido Devido ao Reclamante** no quadro inferior esquerdo.
+
+O botão **Testar com exemplo fictício** demonstra a calculadora sem divulgar valores reais de empregados. O exemplo não é um pré-preenchimento de processo individual: ao calcular o próprio crédito, substitua todos os valores.
+
 ## Cálculo
 
     Bruto original = Total corrigido + Total juros
