@@ -70,7 +70,9 @@ test('Interface mostra crédito bancário, FGTS e percentual do acordo fechado',
   assert.equal(elements.resultFGTSOriginal.textContent, 'R$ 10.000,00');
   assert.equal(elements.resultFGTSDiscount.textContent, 'R$ 2.000,00');
   assert.equal(elements.resultFGTSAfter.textContent, 'R$ 8.000,00');
-  assert.match(html, /13º salário e férias gozadas/);
+  assert.match(html, /Base do acordo: cálculo original Blanco/);
+  assert.match(html, /sem recalcular o FGTS, alterar incidências ou acrescentar reflexos/);
+  assert.doesNotMatch(html, /peça a revisão do cálculo|planilha revisada/);
   assert.equal(elements.resultTotal.textContent, 'R$ 78.560,00');
   assert.equal(elements.resultPercent.textContent, '65,47%');
   assert.equal(elements.resultFee.textContent, 'R$ 13.440,00');
