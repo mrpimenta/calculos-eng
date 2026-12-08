@@ -8,7 +8,7 @@ const calc = require('../settlement-core.js');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-const inputIds = ['valorCorrigido', 'juros', 'fgtsCorrigido', 'fgtsJuros', 'liquidoOriginal'];
+const inputIds = ['valorCorrigido', 'juros', 'fgtsCorrigido', 'fgtsJuros', 'liquidoOriginal', 'inssOriginal'];
 
 function fakeElement(value = '') {
   return {
@@ -27,7 +27,7 @@ function startApp() {
     juros: '20.000,00',
     fgtsCorrigido: '8.000,00',
     fgtsJuros: '2.000,00',
-    liquidoOriginal: '105.000,00'
+    liquidoOriginal: '105.000,00', inssOriginal: '0,00'
   };
   const document = {
     getElementById(id) {
@@ -47,12 +47,12 @@ test('Tela apresenta exclusivamente as condições fechadas e campos do Blanco',
   assert.match(html, /20%/);
   assert.match(html, /14%/);
   assert.match(html, /À vista/);
-  assert.equal((html.match(/data-money/g) || []).length, 5);
+  assert.equal((html.match(/data-money/g) || []).length, 6);
   for (const id of inputIds) assert.ok(htmlIds.has(id));
   assert.doesNotMatch(html, /id="advogadoPct"|id="globalBaseDiscountRate"|data-global-rate/);
   assert.doesNotMatch(html, /id="parcelas"|id="scenarioQuick"|id="compareBody"/);
   assert.doesNotMatch(html, /investment|legacy-results|deságio somente sobre juros|comparação de cenários/i);
-  assert.match(html, /Onde encontrar os cinco números/);
+  assert.match(html, /Onde encontrar os seis números/);
   assert.match(html, /Mapa ilustrativo de localização/);
   assert.match(html, /Líquido Devido ao Reclamante/);
   assert.ok(htmlIds.has('exampleBtn'));
@@ -62,7 +62,7 @@ test('Tela apresenta exclusivamente as condições fechadas e campos do Blanco',
 
 test('Interface mostra crédito bancário, FGTS e percentual do acordo fechado', () => {
   const { elements } = startApp();
-  assert.equal(elements.requiredProgress.textContent, '5/5');
+  assert.equal(elements.requiredProgress.textContent, '6/6');
   assert.equal(elements.resultBank.textContent, 'R$ 70.560,00');
   assert.equal(elements.resultFGTS.textContent, 'R$ 8.000,00');
   assert.equal(elements.resultFGTSCorrected.textContent, 'R$ 8.000,00');
@@ -70,6 +70,11 @@ test('Interface mostra crédito bancário, FGTS e percentual do acordo fechado',
   assert.equal(elements.resultFGTSOriginal.textContent, 'R$ 10.000,00');
   assert.equal(elements.resultFGTSDiscount.textContent, 'R$ 2.000,00');
   assert.equal(elements.resultFGTSAfter.textContent, 'R$ 8.000,00');
+  assert.equal(elements.resultINSSOriginal.textContent, 'R$ 0,00');
+  assert.equal(elements.resultINSS.textContent, 'R$ 0,00');
+  assert.equal(elements.resultIRRFOriginal.textContent, 'R$ 5.000,00');
+  assert.equal(elements.resultIRRF.textContent, 'R$ 4.000,00');
+  assert.match(elements.memory.innerHTML, /INSS — cota do reclamante após deságio/);
   assert.match(html, /Base do acordo: cálculo original Blanco/);
   assert.match(html, /sem recalcular o FGTS, alterar incidências ou acrescentar reflexos/);
   assert.doesNotMatch(html, /peça a revisão do cálculo|planilha revisada/);
@@ -109,7 +114,7 @@ test('Botões de imprimir e limpar funcionam', () => {
   elements.printBtn.emit('click');
   assert.equal(printed(), 1);
   elements.clearBtn.emit('click');
-  assert.equal(elements.requiredProgress.textContent, '0/5');
+  assert.equal(elements.requiredProgress.textContent, '0/6');
   assert.equal(elements.resultBank.textContent, '—');
   assert.equal(elements.valorCorrigido.value, '');
   assert.equal(elements.valorCorrigido.focused, true);
@@ -127,7 +132,7 @@ test('Exemplo fictício pode ser preenchido com um clique, sem expor cálculo in
   const { elements } = startApp();
   elements.clearBtn.emit('click');
   elements.exampleBtn.emit('click');
-  assert.equal(elements.requiredProgress.textContent, '5/5');
+  assert.equal(elements.requiredProgress.textContent, '6/6');
   assert.equal(elements.valorCorrigido.value, '100.000,00');
   assert.equal(elements.resultBank.textContent, 'R$\u00a070.560,00');
   assert.match(elements.validation.textContent, /Exemplo fictício/);
@@ -143,4 +148,18 @@ test('Entrada monetária com agrupamento incorreto não é aceita', () => {
   elements.juros.emit('input');
   assert.match(elements.validation.className, /warning/);
   assert.equal(elements.resultBank.textContent, '—');
+});
+
+
+test('INSS não nulo é discriminado sem duplicar os descontos', () => {
+  const { elements } = startApp();
+  elements.inssOriginal.value = '1.000,00';
+  elements.inssOriginal.emit('input');
+  assert.equal(elements.resultINSS.textContent, 'R$\u00a0800,00');
+  assert.equal(elements.resultIRRF.textContent, 'R$\u00a03.200,00');
+  assert.equal(elements.resultBank.textContent, 'R$\u00a070.560,00');
+  elements.inssOriginal.value = '6.000,00';
+  elements.inssOriginal.emit('input');
+  assert.match(elements.validation.className, /warning/);
+  assert.equal(elements.resultINSS.textContent, '—');
 });

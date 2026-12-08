@@ -28,7 +28,7 @@
         <p class="eyebrow">Acordo definido · liquidação individual</p>
         <h1 id="page-title">Quanto você recebe no acordo?</h1>
       </div>
-      <p class="intro__copy">Informe cinco números da primeira página do cálculo Blanco. As condições já estão fixadas: o resultado separa o valor estimado na conta bancária do depósito na conta vinculada do FGTS.</p>
+      <p class="intro__copy">Informe seis números da primeira página do cálculo Blanco. As condições já estão fixadas: o resultado separa o valor estimado na conta bancária do depósito na conta vinculada do FGTS.</p>
     </section>
 
     <section class="fixed-terms" aria-label="Condições fixas do acordo">
@@ -54,10 +54,10 @@
         <div class="worksheet__header">
           <div>
             <p class="eyebrow">Dados do cálculo individual</p>
-            <h2 id="worksheet-title">Copie apenas 5 valores do Blanco</h2>
+            <h2 id="worksheet-title">Copie apenas 6 valores do Blanco</h2>
           </div>
           <div class="completion" aria-live="polite">
-            <span id="requiredProgress">0/5</span>
+            <span id="requiredProgress">0/6</span>
             <small>campos preenchidos</small>
           </div>
         </div>
@@ -74,13 +74,13 @@
           <span class="source-note__rule" aria-hidden="true"></span>
           <div>
             <strong>Base do acordo: cálculo original Blanco.</strong>
-            <p>Transcreva os valores da planilha Blanco utilizada na negociação, sem recalcular o FGTS, alterar incidências ou acrescentar reflexos. O FGTS informado já integra a linha Total do Resumo do Cálculo; não some esse valor novamente. Utilize os cinco valores da mesma planilha e data de liquidação.</p>
+            <p>Transcreva os valores da planilha Blanco utilizada na negociação, sem recalcular o FGTS, alterar incidências ou acrescentar reflexos. O FGTS informado já integra a linha Total do Resumo do Cálculo; não some esse valor novamente. Utilize os seis valores da mesma planilha e data de liquidação.</p>
           </div>
         </div>
 
         <details class="reading-guide">
           <summary>
-            <span><strong>Onde encontrar os cinco números?</strong><small>Abra o mapa dos quadros da página 1 do Blanco</small></span>
+            <span><strong>Onde encontrar os seis números?</strong><small>Abra o mapa dos quadros da página 1 do Blanco</small></span>
             <span class="reading-guide__plus" aria-hidden="true">+</span>
           </summary>
           <div class="reading-guide__body">
@@ -97,9 +97,10 @@
                 </tbody>
               </table>
             </div>
-            <p>Na parte inferior esquerda, no quadro <strong>“Descrição de Créditos e Descontos do Reclamante”</strong>, copie a última linha:</p>
+            <p>Na parte inferior esquerda, no quadro <strong>“Descrição de Créditos e Descontos do Reclamante”</strong>, copie a última linha e a dedução de contribuição social (INSS):</p>
             <div class="reading-guide__last"><span class="guide-marker">5</span><strong>Líquido Devido ao Reclamante</strong><small>Não confundir com “Total Devido pelo Reclamado”.</small></div>
-            <p class="reading-guide__foot">Os números 1 a 5 correspondem à ordem dos campos abaixo. As colunas “Total” de outras linhas não precisam ser preenchidas.</p>
+            <div class="reading-guide__last"><span class="guide-marker">6</span><strong>Dedução de Contribuição Social</strong><small>INSS da cota do reclamante, não a contribuição social da empresa. Informe 0,00 se não houver desconto.</small></div>
+            <p class="reading-guide__foot">Os números 1 a 6 correspondem à ordem dos campos abaixo. As colunas “Total” de outras linhas não precisam ser preenchidas.</p>
           </div>
         </details>
 
@@ -160,7 +161,7 @@
             <span class="step-index" aria-hidden="true">02</span>
             <div>
               <p class="section-source">Quadro “Descrição de Créditos e Descontos do Reclamante”</p>
-              <h3 id="creditos-title">Um valor</h3>
+              <h3 id="creditos-title">Dois valores</h3>
             </div>
           </div>
           <div class="field-list">
@@ -174,9 +175,19 @@
                 <input id="liquidoOriginal" data-money inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Líquido Devido ao Reclamante" />
               </span>
             </label>
+            <label class="field-row" for="inssOriginal">
+              <span class="field-row__text">
+                <strong>“Dedução de Contribuição Social” (INSS)</strong>
+                <small>Cota do reclamante, em valor positivo. Digite 0,00 se não houver desconto. O IRRF é obtido pela diferença entre bruto, FGTS, INSS e líquido Blanco.</small>
+              </span>
+              <span class="money-input">
+                <span aria-hidden="true">R$</span>
+                <input id="inssOriginal" data-money inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="INSS original, cota do reclamante" />
+              </span>
+            </label>
           </div>
         </section>
-        <div id="validation" class="validation validation--neutral" role="status" aria-live="polite">Preencha os cinco campos indicados para calcular.</div>
+        <div id="validation" class="validation validation--neutral" role="status" aria-live="polite">Preencha os seis campos indicados para calcular.</div>
         <div class="worksheet__actions">
           <button id="exampleBtn" class="example-button" type="button">Testar com exemplo fictício</button>
           <button id="clearBtn" class="clear-button" type="button">Limpar campos</button>
@@ -209,16 +220,20 @@
           </div>
         </div>
         <div class="result-ledger">
+          <div><span>1. Principal do reclamante após deságio</span><strong id="resultGrossAfter">—</strong></div>
+          <div><span>2. FGTS — conta vinculada após deságio</span><strong id="resultFGTSAfter">—</strong></div>
+          <div><span>3. INSS — cota do reclamante após deságio</span><strong id="resultINSS">—</strong></div>
+          <div><span>4. IRRF — imposto retido na fonte após deságio</span><strong id="resultIRRF">—</strong></div>
+          <div><span>5. Honorários advocatícios (14%)</span><strong id="resultFee">—</strong></div>
           <div><span>Crédito bruto original (inclui FGTS)</span><strong id="resultGross">—</strong></div>
+          <div><span>Deságio global da APS (20%)</span><strong id="resultDiscount">—</strong></div>
           <div><span>FGTS original — valor corrigido</span><strong id="resultFGTSCorrected">—</strong></div>
           <div><span>FGTS original — juros</span><strong id="resultFGTSInterest">—</strong></div>
           <div><span>FGTS original — total</span><strong id="resultFGTSOriginal">—</strong></div>
           <div><span>Deságio estimado do FGTS (20%)</span><strong id="resultFGTSDiscount">—</strong></div>
-          <div><span>FGTS remanescente para depósito vinculado</span><strong id="resultFGTSAfter">—</strong></div>
-          <div><span>Deságio global da APS (20%)</span><strong id="resultDiscount">—</strong></div>
-          <div><span>Bruto após o deságio</span><strong id="resultGrossAfter">—</strong></div>
+          <div><span>INSS original — cota do reclamante</span><strong id="resultINSSOriginal">—</strong></div>
+          <div><span>IRRF original (apurado pela diferença)</span><strong id="resultIRRFOriginal">—</strong></div>
           <div><span>Base dos honorários (inclui FGTS)</span><strong id="resultFeeBase">—</strong></div>
-          <div><span>Honorários contratuais (14%)</span><strong id="resultFee">—</strong></div>
           <div><span>Parte dos honorários referente ao FGTS</span><strong id="resultFeeFGTS">—</strong></div>
           <div><span>Direto antes de honorários (estimado)</span><strong id="resultDirectBeforeFee">—</strong></div>
           <div><span>Descontos da planilha proporcionalizados</span><strong id="resultTaxEstimate">—</strong></div>
@@ -239,7 +254,7 @@
         <span aria-hidden="true">+</span>
       </summary>
       <div id="memory" class="memory-grid">
-        <p class="memory-empty">Preencha os cinco valores para visualizar a memória.</p>
+        <p class="memory-empty">Preencha os seis valores para visualizar a memória.</p>
       </div>
     </details>
   </main>

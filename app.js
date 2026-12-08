@@ -1,12 +1,12 @@
 'use strict';
 
 (() => {
-  const ids = ['valorCorrigido', 'juros', 'fgtsCorrigido', 'fgtsJuros', 'liquidoOriginal'];
+  const ids = ['valorCorrigido', 'juros', 'fgtsCorrigido', 'fgtsJuros', 'liquidoOriginal', 'inssOriginal'];
   // Valores inventados: nunca incorporar dados de cálculos individuais ao repositório público.
   const EXEMPLO_FICTICIO = Object.freeze({
     valorCorrigido: 100000, juros: 20000,
     fgtsCorrigido: 8000, fgtsJuros: 2000,
-    liquidoOriginal: 105000
+    liquidoOriginal: 105000, inssOriginal: 0
   });
   let usandoExemplo = false;
   const $ = (id) => document.getElementById(id);
@@ -26,7 +26,8 @@
     'resultFGTSCorrected', 'resultFGTSInterest', 'resultFGTSOriginal',
     'resultFGTSDiscount', 'resultFGTSAfter',
     'resultFeeBase', 'resultFee', 'resultFeeFGTS',
-    'resultDirectBeforeFee', 'resultTaxEstimate', 'resultPercentGross'
+    'resultDirectBeforeFee', 'resultTaxEstimate', 'resultPercentGross',
+    'resultINSSOriginal', 'resultIRRFOriginal', 'resultINSS', 'resultIRRF'
   ];
 
   function parseBR(value) {
@@ -59,7 +60,7 @@
     outputIds.forEach((id) => { $(id).textContent = '—'; });
     $('balanceWarning').textContent = '';
     $('memory').innerHTML =
-      '<p class="memory-empty">Preencha os cinco valores para visualizar a memória.</p>';
+      '<p class="memory-empty">Preencha os seis valores para visualizar a memória.</p>';
   }
 
   function renderMemory(r) {
@@ -68,12 +69,16 @@
       ['FGTS original (valor corrigido + juros)', r.fgtsOriginal],
       ['Deságio sobre o FGTS — 20%', -r.desagioFGTS],
       ['Líquido direto original do Blanco', r.liquidoOriginal],
+      ['INSS original — cota do reclamante', r.inssOriginal],
+      ['IRRF original (apurado pela diferença)', r.irrfOriginal],
       ['Descontos já considerados no Blanco', r.descontosOriginais],
       ['Deságio global da APS — 20%', -r.desagioGlobal],
       ['Crédito bruto remanescente após o deságio', r.brutoAposDesagio],
       ['Verbas brutas remanescentes sem FGTS', r.verbasBrutasAposDesagio],
       ['FGTS destinado à conta vinculada após deságio', r.fgtsVinculado],
       ['Líquido direto antes dos honorários (estimado)', r.liquidoAntesHonorarios],
+      ['INSS — cota do reclamante após deságio', -r.inssAposDesagio],
+      ['IRRF — imposto retido na fonte após deságio', -r.irrfAposDesagio],
       ['Descontos originais proporcionalizados (sem recalcular IR/INSS)', r.descontosProporcionais],
       ['Base dos honorários (verbas + FGTS após deságio)', r.baseHonorarios],
       ['Honorários sobre as verbas', -r.honorariosSobreVerbas],
@@ -85,20 +90,20 @@
     ];
     $('memory').innerHTML = rows.map(([label, amount]) =>
       '<div class="memory-item"><span>' + label + '</span><strong>' +
-      money(amount) + '</strong></div>'
+      money(amount === 0 ? 0 : amount) + '</strong></div>'
     ).join('');
   }
 
   function render() {
     const count = filledCount();
-    $('requiredProgress').textContent = count + '/5';
+    $('requiredProgress').textContent = count + '/6';
     const validation = $('validation');
     if (count < ids.length) {
       clearResults();
       validation.className = 'validation validation--neutral';
       validation.textContent = 'Faltam ' + (ids.length - count) +
         ((ids.length - count) === 1 ? ' campo.' : ' campos.') +
-        ' Complete os cinco valores do Blanco.';
+        ' Complete os seis valores do Blanco.';
       return;
     }
 
@@ -124,6 +129,10 @@
         resultFeeFGTS: money(r.honorariosSobreFGTS),
         resultDirectBeforeFee: money(r.liquidoAntesHonorarios),
         resultTaxEstimate: money(r.descontosProporcionais),
+        resultINSSOriginal: money(r.inssOriginal),
+        resultIRRFOriginal: money(r.irrfOriginal),
+        resultINSS: money(r.inssAposDesagio),
+        resultIRRF: money(r.irrfAposDesagio),
         resultPercentGross: percent(r.percentualTeorico)
       };
       Object.entries(values).forEach(([id, value]) => {
@@ -136,13 +145,13 @@
 
       validation.className = 'validation validation--success';
       validation.textContent = usandoExemplo
-        ? 'Exemplo fictício: substitua os cinco números pelos valores da sua planilha Blanco para estimar o recebimento.'
+        ? 'Exemplo fictício: substitua os seis números pelos valores da sua planilha Blanco para estimar o recebimento.'
         : 'Valores consistentes. Aplicados 20% de deságio global, 14% de honorários sobre verbas e FGTS e pagamento à vista.';
       renderMemory(r);
     } catch (error) {
       clearResults();
       validation.className = 'validation validation--warning';
-      validation.textContent = 'Confira os cinco valores: ' + error.message;
+      validation.textContent = 'Confira os seis valores: ' + error.message;
     }
   }
 

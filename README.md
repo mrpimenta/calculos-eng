@@ -1,6 +1,6 @@
 # Cálculos Eng — acordo fechado dos engenheiros APS
 
-Calculadora estática do **acordo informado como fechado**, para estimar quanto será pago **à vista na conta bancária** e quanto será destinado **à conta vinculada do FGTS**. A interface possui **somente cinco entradas financeiras** da primeira página do cálculo Blanco; os percentuais e a forma de pagamento não podem ser alterados.
+Calculadora estática do **acordo informado como fechado**, para estimar quanto será pago **à vista na conta bancária** e quanto será destinado **à conta vinculada do FGTS**. A interface possui **somente seis entradas financeiras** da primeira página do cálculo Blanco; os percentuais e a forma de pagamento não podem ser alterados.
 
 ## Condições fixas
 
@@ -13,21 +13,22 @@ O FGTS é indicado separadamente como depósito na **conta vinculada**, sem pres
 
 ### Fidelidade à metodologia Blanco
 
-A calculadora utiliza exclusivamente os cinco valores da planilha Blanco adotada como base do acordo, preservando as incidências e os reflexos originais. Não recalcula o FGTS a partir de outras verbas, não acrescenta reflexos e não altera o crédito individual. Informe os cinco valores da mesma planilha e data de liquidação. O FGTS já está incluído no total bruto; não o some novamente.
+A calculadora utiliza exclusivamente os seis valores da planilha Blanco adotada como base do acordo, preservando as incidências e os reflexos originais. Não recalcula o FGTS a partir de outras verbas, não acrescenta reflexos e não altera o crédito individual. Informe os seis valores da mesma planilha e data de liquidação. O FGTS já está incluído no total bruto; não o some novamente.
 
-## Origem dos cinco valores (página 1 da planilha Blanco)
+## Origem dos seis valores (página 1 da planilha Blanco)
 
 1. Quadro "Resumo do Cálculo" → linha "Total" → coluna "Valor Corrigido".
 2. Quadro "Resumo do Cálculo" → linha "Total" → coluna "Juros".
 3. Quadro "Resumo do Cálculo" → linha "FGTS 8%" → coluna "Valor Corrigido".
 4. Quadro "Resumo do Cálculo" → linha "FGTS 8%" → coluna "Juros".
 5. Quadro "Descrição de Créditos e Descontos do Reclamante" → "Líquido Devido ao Reclamante".
+6. No mesmo quadro → "Dedução de Contribuição Social" (INSS do reclamante, em valor positivo; informe zero se não houver desconto).
 
 **Não** usar o "Total Devido pelo Reclamado", que inclui também rubricas de outros credores/encargos patronais, nem incorporar honorários de sucumbência à base contratual.
 
-## Como identificar os cinco campos
+## Como identificar os seis campos
 
-A página principal inclui um **mapa visual ilustrativo** com os títulos dos quadros do Blanco e os marcadores 1–5. Os quatro primeiros são as interseções de **FGTS 8%** e **Total** com as colunas **Valor Corrigido** e **Juros**; o quinto é a linha **Líquido Devido ao Reclamante** no quadro inferior esquerdo.
+A página principal inclui um **mapa visual ilustrativo** com os títulos dos quadros do Blanco e os marcadores 1–6. Os quatro primeiros são as interseções de **FGTS 8%** e **Total** com as colunas **Valor Corrigido** e **Juros**; o quinto é a linha **Líquido Devido ao Reclamante** e o sexto é a **Dedução de Contribuição Social (INSS)** no quadro inferior esquerdo. O IRRF original é obtido pela diferença, considerando que os únicos descontos no resumo Blanco são FGTS, INSS e IRRF.
 
 O botão **Testar com exemplo fictício** demonstra a calculadora sem divulgar valores reais de empregados. O exemplo não é um pré-preenchimento de processo individual: ao calcular o próprio crédito, substitua todos os valores.
 
@@ -40,7 +41,10 @@ O botão **Testar com exemplo fictício** demonstra a calculadora sem divulgar v
     Bruto após deságio = Bruto original − Deságio global
 
     FGTS vinculado = FGTS original − (20% × FGTS original)
-    Direto antes dos honorários = Líquido original − (20% × Líquido original)
+    IRRF original = Bruto original − FGTS original − INSS original − Líquido original
+    INSS após deságio = INSS original × 80%
+    IRRF após deságio = IRRF original × 80%
+    Direto antes dos honorários = Bruto após deságio − FGTS vinculado − INSS após deságio − IRRF após deságio
 
     Base honorários = Bruto após deságio (verbas + FGTS)
     Honorários contratuais = 14% × Base honorários
@@ -53,7 +57,7 @@ O motor usa valores inteiros em centavos internamente, arredondados em cada etap
 
 A retenção bruta **teórica**, sem as retenções já existentes na planilha, é de **68,80%** do bruto original (80% × 86%). O percentual econômico efetivo pode ser menor porque o "Líquido Devido ao Reclamante" já contém descontos, como IRPF.
 
-**Limitação importante:** este cálculo proporcionaliza os descontos já refletidos no líquido original; **não recalcula IRPF/INSS nem substitui a liquidação jurídica ou contábil**. A natureza, a tributação e a forma de quitação de FGTS precisam ser confirmadas conforme o termo do acordo.
+**Limitação importante:** este cálculo proporcionaliza os descontos já refletidos no líquido original; **não recalcula a tributação nem substitui a liquidação jurídica ou contábil**. INSS e IRRF são discriminados mesmo quando zerados. A natureza, a tributação e a forma de quitação de FGTS precisam ser confirmadas conforme o termo do acordo.
 
 ## Execução e testes
 
@@ -65,4 +69,4 @@ Node.js 22+ para testar:
     node --check app.js
     node --test tests/*.test.cjs
 
-Os testes usam apenas números fictícios e validam percentuais imutáveis, FGTS e honorários, depósito bancário, total recebido, validação e preenchimento dos cinco campos.
+Os testes usam apenas números fictícios e validam percentuais imutáveis, FGTS e honorários, depósito bancário, total recebido, validação e preenchimento dos seis campos.

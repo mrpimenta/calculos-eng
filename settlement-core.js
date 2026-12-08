@@ -23,7 +23,7 @@
 
   function calcularAcordo(base) {
     if (!base || typeof base !== 'object') {
-      throw new TypeError('Informe os cinco valores da planilha de cálculo.');
+      throw new TypeError('Informe os seis valores da planilha de cálculo.');
     }
 
     const corrigido = toCents(base.valorCorrigido);
@@ -31,6 +31,7 @@
     const fgtsCorrigido = toCents(base.fgtsCorrigido);
     const fgtsJuros = toCents(base.fgtsJuros);
     const liquidoOriginal = toCents(base.liquidoOriginal);
+    const inssOriginal = toCents(base.inssOriginal);
     const brutoOriginal = corrigido + juros;
     const fgtsOriginal = fgtsCorrigido + fgtsJuros;
     if (!Number.isSafeInteger(brutoOriginal) || !Number.isSafeInteger(fgtsOriginal)) {
@@ -53,12 +54,18 @@
     const desagioFGTS = roundPart(fgtsOriginal, DESAGIO_GLOBAL);
     const fgtsVinculado = fgtsOriginal - desagioFGTS;
 
-    // Estimativa proporcional a partir do líquido já tributado na planilha Blanco.
-    // Não equivale a novo cálculo de IRPF / INSS sobre um acordo homologado.
-    const liquidoAntesHonorarios = liquidoOriginal -
-      roundPart(liquidoOriginal, DESAGIO_GLOBAL);
+    // O resumo Blanco desconta FGTS, contribuição social do reclamante e IRPF.
+    // O INSS é transcrito; o IRRF original é a diferença residual do resumo.
     const descontosOriginais = brutoOriginal - fgtsOriginal - liquidoOriginal;
-    const descontosProporcionais = brutoAposDesagio - fgtsVinculado - liquidoAntesHonorarios;
+    if (inssOriginal > descontosOriginais) {
+      throw new RangeError('O INSS informado excede os descontos do reclamante. Confira os dados do Blanco.');
+    }
+    const irrfOriginal = descontosOriginais - inssOriginal;
+    // Aplique 20% de deságio separadamente a cada linha, como no demonstrativo do acordo.
+    const inssAposDesagio = inssOriginal - roundPart(inssOriginal, DESAGIO_GLOBAL);
+    const irrfAposDesagio = irrfOriginal - roundPart(irrfOriginal, DESAGIO_GLOBAL);
+    const descontosProporcionais = inssAposDesagio + irrfAposDesagio;
+    const liquidoAntesHonorarios = brutoAposDesagio - fgtsVinculado - descontosProporcionais;
 
     // Honorários: 14% do crédito BRUTO após deságio, somando verbas + FGTS.
     // A parte dos honorários relativa ao FGTS sai das verbas bancárias, sem
@@ -79,6 +86,10 @@
       fgtsOriginal: toReais(fgtsOriginal),
       liquidoOriginal: toReais(liquidoOriginal),
       descontosOriginais: toReais(descontosOriginais),
+      inssOriginal: toReais(inssOriginal),
+      irrfOriginal: toReais(irrfOriginal),
+      inssAposDesagio: toReais(inssAposDesagio),
+      irrfAposDesagio: toReais(irrfAposDesagio),
       desagioGlobal: toReais(desagioGlobal),
       brutoAposDesagio: toReais(brutoAposDesagio),
       verbasBrutasAposDesagio: toReais(brutoAposDesagio - fgtsVinculado),

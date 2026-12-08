@@ -8,7 +8,7 @@ const exemplo = {
   juros: 20000,
   fgtsCorrigido: 8000,
   fgtsJuros: 2000,
-  liquidoOriginal: 105000
+  liquidoOriginal: 105000, inssOriginal: 0
 };
 
 test('O acordo não permite variar os percentuais nem a modalidade', () => {
@@ -41,7 +41,7 @@ test('Acordo fechado 20% + 14% sobre verbas e FGTS, à vista', () => {
 test('A parte dos honorários relativa ao FGTS sai do crédito direto', () => {
   const r = calcularAcordo({
     valorCorrigido: 100, juros: 0, fgtsCorrigido: 50,
-    fgtsJuros: 0, liquidoOriginal: 50
+    fgtsJuros: 0, liquidoOriginal: 50, inssOriginal: 0
   });
   assert.equal(r.baseHonorarios, 80);
   assert.equal(r.honorariosTotais, 11.20);
@@ -54,7 +54,7 @@ test('A parte dos honorários relativa ao FGTS sai do crédito direto', () => {
 test('Saldo pendente de honorários não cria depósito bancário negativo', () => {
   const r = calcularAcordo({
     valorCorrigido: 1000, juros: 0, fgtsCorrigido: 990,
-    fgtsJuros: 0, liquidoOriginal: 10
+    fgtsJuros: 0, liquidoOriginal: 10, inssOriginal: 0
   });
   assert.equal(r.honorariosPendentes, 104);
   assert.equal(r.naConta, 0);
@@ -65,11 +65,11 @@ test('Saldo pendente de honorários não cria depósito bancário negativo', () 
 test('O motor recusa dados incompatíveis e não aceita valor bruto zerado', () => {
   assert.throws(() => calcularAcordo({
     valorCorrigido: 100, juros: 0, fgtsCorrigido: 90,
-    fgtsJuros: 0, liquidoOriginal: 80
+    fgtsJuros: 0, liquidoOriginal: 80, inssOriginal: 0
   }), RangeError);
   assert.throws(() => calcularAcordo({
     valorCorrigido: 0, juros: 0, fgtsCorrigido: 0,
-    fgtsJuros: 0, liquidoOriginal: 0
+    fgtsJuros: 0, liquidoOriginal: 0, inssOriginal: 0
   }), RangeError);
   assert.throws(() => calcularAcordo({
     ...exemplo, juros: -1
@@ -80,7 +80,7 @@ test('Precisão em centavos em valores baixos', () => {
   const r = calcularAcordo({
     valorCorrigido: 1.01, juros: 0,
     fgtsCorrigido: 0, fgtsJuros: 0,
-    liquidoOriginal: 1.01
+    liquidoOriginal: 1.01, inssOriginal: 0
   });
   assert.equal(r.desagioGlobal, 0.20);
   assert.equal(r.brutoAposDesagio, 0.81);
@@ -92,4 +92,18 @@ test('Cálculos não aceitam números fora da precisão segura em centavos', () 
   assert.throws(() => calcularAcordo({
     ...exemplo, valorCorrigido: 1e14
   }), RangeError);
+});
+
+
+test('INSS e IRRF são reduzidos separadamente e conciliam com o demonstrativo', () => {
+  const r = calcularAcordo({ ...exemplo, inssOriginal: 1000 });
+  assert.equal(r.inssOriginal, 1000);
+  assert.equal(r.irrfOriginal, 4000);
+  assert.equal(r.inssAposDesagio, 800);
+  assert.equal(r.irrfAposDesagio, 3200);
+  assert.equal(r.naConta, 70560);
+  assert.throws(() => calcularAcordo({ ...exemplo, inssOriginal: 6000 }), RangeError);
+  const zero = calcularAcordo(exemplo);
+  assert.equal(zero.inssAposDesagio, 0);
+  assert.equal(zero.irrfAposDesagio, 4000);
 });
