@@ -187,6 +187,28 @@
             </label>
           </div>
         </section>
+        <section class="sheet-section" aria-labelledby="patronos-title">
+          <div class="sheet-section__heading">
+            <span class="step-index" aria-hidden="true">03</span>
+            <div>
+              <p class="section-source">Pagamento separado aos patronos</p>
+              <h3 id="patronos-title">Honorários de sucumbência (opcional)</h3>
+            </div>
+          </div>
+          <div class="field-list">
+            <label class="field-row" for="sucumbenciaAcordo">
+              <span class="field-row__text">
+                <strong>Honorários líquidos para patronos — valor a pagar no acordo</strong>
+                <small>Informe somente o valor confirmado para pagamento separado pela APS. A referência original está no quadro “Descrição de Débitos do Reclamado por Credor” do Blanco. Não presuma deságio sobre a sucumbência. Deixe em branco se não confirmado.</small>
+              </span>
+              <span class="money-input">
+                <span aria-hidden="true">R$</span>
+                <input id="sucumbenciaAcordo" inputmode="decimal" autocomplete="off" placeholder="Opcional" aria-label="Honorários líquidos de sucumbência a pagar no acordo" />
+              </span>
+            </label>
+          </div>
+          <p id="patronosValidation" class="worksheet__privacy" role="status" aria-live="polite"></p>
+        </section>
         <div id="validation" class="validation validation--neutral" role="status" aria-live="polite">Preencha os seis campos indicados para calcular.</div>
         <div class="worksheet__actions">
           <button id="exampleBtn" class="example-button" type="button">Testar com exemplo fictício</button>
@@ -224,7 +246,10 @@
           <div><span>2. FGTS — conta vinculada após deságio</span><strong id="resultFGTSAfter">—</strong></div>
           <div><span>3. INSS — cota do reclamante após deságio</span><strong id="resultINSS">—</strong></div>
           <div><span>4. IRRF — imposto retido na fonte após deságio</span><strong id="resultIRRF">—</strong></div>
-          <div><span>5. Honorários advocatícios (14%)</span><strong id="resultFee">—</strong></div>
+          <div><span>5. Honorários contratuais (14%) — já descontados do crédito</span><strong id="resultFee">—</strong></div>
+          <div><span>Honorários contratuais destinados ao advogado (pagamento separado)</span><strong id="resultFeeDirect">—</strong></div>
+          <div><span>Honorários de sucumbência a cargo da APS (fora do crédito do reclamante)</span><strong id="resultSucumbencia">—</strong></div>
+          <div><span>Total destinado aos patronos (contratuais + sucumbência, se confirmada)</span><strong id="resultPatronos">—</strong></div>
           <div><span>Crédito bruto original (inclui FGTS)</span><strong id="resultGross">—</strong></div>
           <div><span>Deságio global da APS (20%)</span><strong id="resultDiscount">—</strong></div>
           <div><span>FGTS original — valor corrigido</span><strong id="resultFGTSCorrected">—</strong></div>
@@ -240,7 +265,7 @@
           <div><span>Percentual teórico antes dos descontos da planilha</span><strong id="resultPercentGross">—</strong></div>
         </div>
         <p id="balanceWarning" class="balance-warning" role="status" aria-live="polite"></p>
-        <p class="result-disclaimer">O FGTS não cai na conta bancária e seu saque depende das hipóteses legais. O deságio sobre FGTS e a base dos honorários seguem a premissa de acordo global informada, sujeita à conferência do termo homologado. A estimativa preserva proporcionalmente os descontos do líquido Blanco; não recalcula IRPF, INSS ou as incidências da planilha individual.</p>
+        <p class="result-disclaimer">O FGTS não cai na conta bancária e seu saque depende das hipóteses legais. O deságio sobre FGTS e a base dos honorários seguem a premissa de acordo global informada, sujeita à conferência do termo homologado. A estimativa preserva proporcionalmente os descontos do líquido Blanco; não recalcula IRPF, INSS ou as incidências da planilha individual. Os honorários contratuais já são descontados do crédito. Os de sucumbência, quando confirmados no acordo, são um pagamento adicional aos patronos, sem alterar o líquido do reclamante.</p>
         <button id="printBtn" class="print-button" type="button">Imprimir resultado</button>
       </aside>
     </div>

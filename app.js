@@ -25,7 +25,8 @@
     'resultGross', 'resultDiscount', 'resultGrossAfter',
     'resultFGTSCorrected', 'resultFGTSInterest', 'resultFGTSOriginal',
     'resultFGTSDiscount', 'resultFGTSAfter',
-    'resultFeeBase', 'resultFee', 'resultFeeFGTS',
+    'resultFeeBase', 'resultFee', 'resultFeeFGTS', 'resultFeeDirect',
+    'resultSucumbencia', 'resultPatronos',
     'resultDirectBeforeFee', 'resultTaxEstimate', 'resultPercentGross',
     'resultINSSOriginal', 'resultIRRFOriginal', 'resultINSS', 'resultIRRF'
   ];
@@ -59,11 +60,12 @@
   function clearResults() {
     outputIds.forEach((id) => { $(id).textContent = '—'; });
     $('balanceWarning').textContent = '';
+    $('patronosValidation').textContent = '';
     $('memory').innerHTML =
       '<p class="memory-empty">Preencha os seis valores para visualizar a memória.</p>';
   }
 
-  function renderMemory(r) {
+  function renderMemory(r, sucumbencia, patronos, contratualDireto) {
     const rows = [
       ['Crédito bruto original (verbas + FGTS)', r.brutoOriginal],
       ['FGTS original (valor corrigido + juros)', r.fgtsOriginal],
@@ -86,8 +88,13 @@
       ['Honorários contratuais totais — 14%', -r.honorariosTotais],
       ['Depósito estimado na conta bancária, à vista', r.naConta],
       ['FGTS na conta vinculada', r.fgtsVinculado],
-      ['Total econômico líquido (bancário + FGTS)', r.totalEconomico]
+      ['Total econômico líquido (bancário + FGTS)', r.totalEconomico],
+      ['Honorários contratuais destinados aos patronos (já descontados)', contratualDireto]
     ];
+    if (sucumbencia !== null) {
+      rows.push(['Sucumbência a cargo da APS (valor confirmado informado)', sucumbencia]);
+      rows.push(['Total destinado aos patronos (não integra o líquido do reclamante)', patronos]);
+    }
     $('memory').innerHTML = rows.map(([label, amount]) =>
       '<div class="memory-item"><span>' + label + '</span><strong>' +
       money(amount === 0 ? 0 : amount) + '</strong></div>'
@@ -111,6 +118,25 @@
       const base = {};
       ids.forEach((id) => { base[id] = parseBR($(id).value); });
       const r = window.CalculosEngCalc.calcularAcordo(base);
+      // Não presumir deságio nem calcular sucumbência a partir do crédito do empregado.
+      // O valor opcional é transcrito do acordo e não altera os cálculos do reclamante.
+      const contratualDireto = (Math.round(r.honorariosTotais * 100) - Math.round(r.honorariosPendentes * 100)) / 100;
+      let sucumbencia = null;
+      let patronos = null;
+      $('patronosValidation').textContent = '';
+      if ($('sucumbenciaAcordo').value.trim()) {
+        try {
+          const centavos = Math.round(parseBR($('sucumbenciaAcordo').value) * 100);
+          const totalCentavos = Math.round(contratualDireto * 100) + centavos;
+          if (!Number.isSafeInteger(centavos) || !Number.isSafeInteger(totalCentavos)) {
+            throw new RangeError('Valor fora do limite de precisão.');
+          }
+          sucumbencia = centavos / 100;
+          patronos = totalCentavos / 100;
+        } catch (error) {
+          $('patronosValidation').textContent = 'Confira o valor opcional: ' + error.message;
+        }
+      }
       const values = {
         resultBank: money(r.naConta),
         resultFGTS: money(r.fgtsVinculado),
@@ -126,6 +152,9 @@
         resultGrossAfter: money(r.brutoAposDesagio),
         resultFeeBase: money(r.baseHonorarios),
         resultFee: money(r.honorariosTotais),
+        resultFeeDirect: money(contratualDireto),
+        resultSucumbencia: sucumbencia === null ? 'Não informado' : money(sucumbencia),
+        resultPatronos: patronos === null ? 'Não informado' : money(patronos),
         resultFeeFGTS: money(r.honorariosSobreFGTS),
         resultDirectBeforeFee: money(r.liquidoAntesHonorarios),
         resultTaxEstimate: money(r.descontosProporcionais),
@@ -147,7 +176,7 @@
       validation.textContent = usandoExemplo
         ? 'Exemplo fictício: substitua os seis números pelos valores da sua planilha Blanco para estimar o recebimento.'
         : 'Valores consistentes. Aplicados 20% de deságio global, 14% de honorários sobre verbas e FGTS e pagamento à vista.';
-      renderMemory(r);
+      renderMemory(r, sucumbencia, patronos, contratualDireto);
     } catch (error) {
       clearResults();
       validation.className = 'validation validation--warning';
@@ -155,7 +184,7 @@
     }
   }
 
-  ids.forEach((id) => {
+  [...ids, 'sucumbenciaAcordo'].forEach((id) => {
     const input = $(id);
     input.addEventListener('input', () => { usandoExemplo = false; render(); });
     input.addEventListener('change', () => { usandoExemplo = false; render(); });
@@ -172,6 +201,7 @@
 
   $('exampleBtn').addEventListener('click', () => {
     ids.forEach((id) => { $(id).value = formatInput(EXEMPLO_FICTICIO[id]); });
+    $('sucumbenciaAcordo').value = '';
     usandoExemplo = true;
     render();
   });
@@ -179,6 +209,7 @@
   $('clearBtn').addEventListener('click', () => {
     usandoExemplo = false;
     ids.forEach((id) => { $(id).value = ''; });
+    $('sucumbenciaAcordo').value = '';
     render();
     $('valorCorrigido').focus();
   });

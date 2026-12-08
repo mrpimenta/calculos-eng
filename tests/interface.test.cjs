@@ -163,3 +163,26 @@ test('INSS não nulo é discriminado sem duplicar os descontos', () => {
   assert.match(elements.validation.className, /warning/);
   assert.equal(elements.resultINSS.textContent, '—');
 });
+
+
+test('Pagamento separado aos patronos não altera o líquido do reclamante', () => {
+  const { elements } = startApp();
+  assert.equal(elements.resultFeeDirect.textContent, 'R$\u00a013.440,00');
+  assert.equal(elements.resultSucumbencia.textContent, 'Não informado');
+  assert.equal(elements.resultPatronos.textContent, 'Não informado');
+  elements.sucumbenciaAcordo.value = '18.000,00';
+  elements.sucumbenciaAcordo.emit('input');
+  assert.equal(elements.resultSucumbencia.textContent, 'R$\u00a018.000,00');
+  assert.equal(elements.resultPatronos.textContent, 'R$\u00a031.440,00');
+  assert.equal(elements.resultBank.textContent, 'R$\u00a070.560,00');
+  assert.equal(elements.resultFGTS.textContent, 'R$\u00a08.000,00');
+  assert.equal(elements.resultTotal.textContent, 'R$\u00a078.560,00');
+  elements.sucumbenciaAcordo.value = 'inválido';
+  elements.sucumbenciaAcordo.emit('input');
+  assert.match(elements.patronosValidation.textContent, /Confira/);
+  assert.equal(elements.resultBank.textContent, 'R$\u00a070.560,00');
+  assert.equal(elements.resultPatronos.textContent, 'Não informado');
+  elements.clearBtn.emit('click');
+  assert.equal(elements.sucumbenciaAcordo.value, '');
+  assert.equal(elements.resultPatronos.textContent, '—');
+});

@@ -1,6 +1,6 @@
 # Cálculos Eng — acordo fechado dos engenheiros APS
 
-Calculadora estática do **acordo informado como fechado**, para estimar quanto será pago **à vista na conta bancária** e quanto será destinado **à conta vinculada do FGTS**. A interface possui **somente seis entradas financeiras** da primeira página do cálculo Blanco; os percentuais e a forma de pagamento não podem ser alterados.
+Calculadora estática do **acordo informado como fechado**, para estimar quanto será pago **à vista na conta bancária** e quanto será destinado **à conta vinculada do FGTS**. A interface possui **seis entradas financeiras obrigatórias** da primeira página do cálculo Blanco; os percentuais e a forma de pagamento não podem ser alterados.
 
 ## Condições fixas
 
@@ -25,6 +25,10 @@ A calculadora utiliza exclusivamente os seis valores da planilha Blanco adotada 
 6. No mesmo quadro → "Dedução de Contribuição Social" (INSS do reclamante, em valor positivo; informe zero se não houver desconto).
 
 **Não** usar o "Total Devido pelo Reclamado", que inclui também rubricas de outros credores/encargos patronais, nem incorporar honorários de sucumbência à base contratual.
+
+### Pagamento separado aos patronos
+
+O resultado discrimina os honorários contratuais já abatidos do crédito do reclamante e destinados aos patronos. Há ainda um campo opcional para transcrever a sucumbência líquida **confirmada no acordo** (referência original: “Honorários líquidos para patronos do reclamante”, no quadro “Descrição de Débitos do Reclamado por Credor” do Blanco). A sucumbência é uma obrigação adicional da APS, não integra a base contratual e não altera o líquido bancário ou FGTS do reclamante. Não se presume deságio sobre a sucumbência. Sem valor confirmado, a parcela e o total dos patronos ficam como “Não informado”.
 
 ## Como identificar os seis campos
 
