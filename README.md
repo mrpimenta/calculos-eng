@@ -9,7 +9,11 @@ Calculadora estática do **acordo informado como fechado**, para estimar quanto 
 - Honorários totais abatidos do **recebimento direto bancário**; a parcela correspondente ao FGTS também é paga pelo crédito direto, sem reduzir duas vezes o depósito de FGTS.
 - Pagamento **único à vista**. Não há seleção de parcelamento, deságio sobre juros, outras taxas de deságio, investimento ou cenários alternativos.
 
-O FGTS é indicado separadamente como depósito na **conta vinculada**, sem presumir saque imediato ou depósito em conta bancária.
+O FGTS é indicado separadamente como depósito na **conta vinculada**, sem presumir saque imediato ou depósito em conta bancária. O resultado detalha principal corrigido, juros, FGTS original, deságio e depósito remanescente. O deságio e a base de honorários são premissas do acordo informado, sujeitas à conferência do termo homologado.
+
+### Conferência da incidência do FGTS
+
+A calculadora reproduz os cinco valores fornecidos, não revisa a liquidação individual. Confira se o demonstrativo de FGTS inclui todas as diferenças remuneratórias sujeitas a 8%, inclusive 13º salário e férias gozadas com o terço constitucional, sem duplicar bases já computadas (art. 15 da Lei 8.036/1990). Férias indenizadas não integram essa base. Se houver omissão, solicite a revisão ao contador e preencha os cinco valores da mesma planilha revisada. Não acrescente o FGTS novamente ao total que já o contém.
 
 ## Origem dos cinco valores (página 1 da planilha Blanco)
 

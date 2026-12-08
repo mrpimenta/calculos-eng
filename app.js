@@ -23,6 +23,8 @@
   const outputIds = [
     'resultBank', 'resultFGTS', 'resultTotal', 'resultPercent',
     'resultGross', 'resultDiscount', 'resultGrossAfter',
+    'resultFGTSCorrected', 'resultFGTSInterest', 'resultFGTSOriginal',
+    'resultFGTSDiscount', 'resultFGTSAfter',
     'resultFeeBase', 'resultFee', 'resultFeeFGTS',
     'resultDirectBeforeFee', 'resultTaxEstimate', 'resultPercentGross'
   ];
@@ -63,7 +65,8 @@
   function renderMemory(r) {
     const rows = [
       ['Crédito bruto original (verbas + FGTS)', r.brutoOriginal],
-      ['FGTS original', r.fgtsOriginal],
+      ['FGTS original (valor corrigido + juros)', r.fgtsOriginal],
+      ['Deságio sobre o FGTS — 20%', -r.desagioFGTS],
       ['Líquido direto original do Blanco', r.liquidoOriginal],
       ['Descontos já considerados no Blanco', r.descontosOriginais],
       ['Deságio global da APS — 20%', -r.desagioGlobal],
@@ -109,6 +112,11 @@
         resultTotal: money(r.totalEconomico),
         resultPercent: percent(r.percentualTotal),
         resultGross: money(r.brutoOriginal),
+        resultFGTSCorrected: money(base.fgtsCorrigido),
+        resultFGTSInterest: money(base.fgtsJuros),
+        resultFGTSOriginal: money(r.fgtsOriginal),
+        resultFGTSDiscount: money(r.desagioFGTS),
+        resultFGTSAfter: money(r.fgtsVinculado),
         resultDiscount: money(r.desagioGlobal),
         resultGrossAfter: money(r.brutoAposDesagio),
         resultFeeBase: money(r.baseHonorarios),

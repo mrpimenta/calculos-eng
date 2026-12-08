@@ -65,6 +65,12 @@ test('Interface mostra crédito bancário, FGTS e percentual do acordo fechado',
   assert.equal(elements.requiredProgress.textContent, '5/5');
   assert.equal(elements.resultBank.textContent, 'R$ 70.560,00');
   assert.equal(elements.resultFGTS.textContent, 'R$ 8.000,00');
+  assert.equal(elements.resultFGTSCorrected.textContent, 'R$ 8.000,00');
+  assert.equal(elements.resultFGTSInterest.textContent, 'R$ 2.000,00');
+  assert.equal(elements.resultFGTSOriginal.textContent, 'R$ 10.000,00');
+  assert.equal(elements.resultFGTSDiscount.textContent, 'R$ 2.000,00');
+  assert.equal(elements.resultFGTSAfter.textContent, 'R$ 8.000,00');
+  assert.match(html, /13º salário e férias gozadas/);
   assert.equal(elements.resultTotal.textContent, 'R$ 78.560,00');
   assert.equal(elements.resultPercent.textContent, '65,47%');
   assert.equal(elements.resultFee.textContent, 'R$ 13.440,00');
@@ -91,6 +97,8 @@ test('Campo inválido apaga os resultados antigos e exibe o erro', () => {
   assert.match(elements.validation.className, /warning/);
   assert.equal(elements.resultBank.textContent, '—');
   assert.equal(elements.resultFGTS.textContent, '—');
+  assert.equal(elements.resultFGTSOriginal.textContent, '—');
+  assert.equal(elements.resultFGTSAfter.textContent, '—');
   assert.equal(elements.resultPercent.textContent, '—');
 });
 

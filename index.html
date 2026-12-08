@@ -70,6 +70,14 @@
           </div>
         </div>
 
+        <div class="source-note">
+          <span class="source-note__rule" aria-hidden="true"></span>
+          <div>
+            <strong>Conferência do FGTS antes de fechar o acordo.</strong>
+            <p>Confira o demonstrativo de FGTS do cálculo individual: a alíquota de 8% incide sobre as diferenças remuneratórias, inclusive 13º salário e férias gozadas com 1/3, sem duplicar bases já computadas. Férias indenizadas não integram essa base. Se houver omissão, peça a revisão do cálculo (art. 15 da Lei 8.036/1990). Use o FGTS e os totais da mesma planilha revisada; não some novamente o FGTS ao total que já o inclui.</p>
+          </div>
+        </div>
+
         <details class="reading-guide">
           <summary>
             <span><strong>Onde encontrar os cinco números?</strong><small>Abra o mapa dos quadros da página 1 do Blanco</small></span>
@@ -201,7 +209,12 @@
           </div>
         </div>
         <div class="result-ledger">
-          <div><span>Crédito bruto original</span><strong id="resultGross">—</strong></div>
+          <div><span>Crédito bruto original (inclui FGTS)</span><strong id="resultGross">—</strong></div>
+          <div><span>FGTS original — valor corrigido</span><strong id="resultFGTSCorrected">—</strong></div>
+          <div><span>FGTS original — juros</span><strong id="resultFGTSInterest">—</strong></div>
+          <div><span>FGTS original — total</span><strong id="resultFGTSOriginal">—</strong></div>
+          <div><span>Deságio estimado do FGTS (20%)</span><strong id="resultFGTSDiscount">—</strong></div>
+          <div><span>FGTS remanescente para depósito vinculado</span><strong id="resultFGTSAfter">—</strong></div>
           <div><span>Deságio global da APS (20%)</span><strong id="resultDiscount">—</strong></div>
           <div><span>Bruto após o deságio</span><strong id="resultGrossAfter">—</strong></div>
           <div><span>Base dos honorários (inclui FGTS)</span><strong id="resultFeeBase">—</strong></div>
@@ -212,7 +225,7 @@
           <div><span>Percentual teórico antes dos descontos da planilha</span><strong id="resultPercentGross">—</strong></div>
         </div>
         <p id="balanceWarning" class="balance-warning" role="status" aria-live="polite"></p>
-        <p class="result-disclaimer">O FGTS não cai na conta bancária e seu saque depende das hipóteses legais. A estimativa preserva proporcionalmente os descontos do líquido Blanco; não refaz IRPF ou INSS e pode diferir da liquidação final.</p>
+        <p class="result-disclaimer">O FGTS não cai na conta bancária e seu saque depende das hipóteses legais. O deságio sobre FGTS e a base dos honorários seguem a premissa de acordo global informada, sujeita à conferência do termo homologado. A estimativa preserva proporcionalmente os descontos do líquido Blanco; não recalcula IRPF, INSS ou as incidências da planilha individual.</p>
         <button id="printBtn" class="print-button" type="button">Imprimir resultado</button>
       </aside>
     </div>
